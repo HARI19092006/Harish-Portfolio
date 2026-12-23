@@ -1,0 +1,870 @@
+/* ============================================================
+   BUILD — chapter 02
+   Pinned project stage: copy rail on the left, architecture
+   schematic (dot-matrix backdrop + glass nodes + live edges),
+   build-log inspector and progress rail.
+   ============================================================ */
+
+.build {
+  /* 100svh stage + 345svh of scroll: 69svh per project across 5 slots. */
+  height: 445svh;
+  position: relative;
+}
+
+.build__stage {
+  background: var(--bg);
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.build__bg {
+  background:
+    radial-gradient(40% 45% at 66% 42%, #4a7dff1f, #0000 70%),
+    linear-gradient(#b0c4e20f 1px, #0000 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, #b0c4e20f 1px, #0000 1px) 0 0 / 48px 48px;
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(70% 75% at 66% 45%, #000 25%, #0000 80%);
+  mask-image: radial-gradient(70% 75% at 66% 45%, #000 25%, #0000 80%);
+}
+
+/* ---------- Left copy column ---------- */
+.build__left {
+  z-index: 40;
+  left: var(--gutter);
+  pointer-events: none;
+  width: min(34vw, 480px);
+  position: absolute;
+  top: 104px;
+}
+
+.build__left .chapter-head {
+  width: min(34vw, 480px);
+}
+
+.proj {
+  pointer-events: auto;
+  will-change: transform, opacity;
+  margin-top: clamp(26px, 5vh, 56px);
+}
+
+.proj__meta {
+  gap: 14px;
+  margin: 0 0 10px;
+  font-size: 9.5px;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.proj__index {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.proj__name {
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  min-height: 1.05em;
+  margin: 0;
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 300;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.proj__summary {
+  max-width: 44ch;
+  color: var(--ink-2);
+  margin: 16px 0 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+.proj__links {
+  gap: 8px;
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.proj__links a {
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s,
+    box-shadow 0.35s;
+  display: inline-flex;
+}
+
+.proj__links a:hover {
+  border-color: var(--accent);
+  background: #8fb5ff1a;
+  box-shadow: 0 0 22px #6e96ff40;
+}
+
+.proj__stack {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+.proj__chip {
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  background: #101620b3;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.proj__chip:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: #8fb5ff1f;
+}
+
+/* ---------- Schematic ---------- */
+.build__schematic {
+  z-index: 10;
+  left: 38vw;
+  right: var(--gutter);
+  max-width: 1020px;
+  margin-inline: auto;
+  perspective: 1400px;
+  position: absolute;
+  top: 112px;
+  bottom: 236px;
+}
+
+.schematic {
+  position: absolute;
+  inset: 0;
+}
+
+.schematic__voxels {
+  pointer-events: none;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+}
+
+.schematic__inner {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.schematic__svg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: visible;
+}
+
+.sys-edge {
+  fill: none;
+  stroke: #8fb5ff66;
+  stroke-width: 1.3px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke 0.3s,
+    stroke-width 0.3s;
+}
+
+.sys-edge-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+  stroke-dasharray: 3 12;
+  opacity: 0.6;
+  animation: edge-flow 1.8s linear infinite;
+}
+
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+
+.sys-packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  pointer-events: none;
+  offset-rotate: 0deg;
+  animation: packet-move 3.1s linear infinite;
+  will-change: offset-distance;
+}
+
+@keyframes packet-move {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+/* ---------- Glass nodes ---------- */
+.sys-node {
+  z-index: 3;
+  text-align: left;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(#161e2ce6, #0a0e15eb);
+  border-radius: 12px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  width: clamp(170px, 16.5vw, 200px);
+  height: 60px;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.35s,
+    filter 0.3s;
+  display: flex;
+  position: absolute;
+  box-shadow: 0 16px 34px -18px #000000e6, inset 0 1px #ffffff0f;
+}
+
+.sys-node::before {
+  content: "";
+  border-left: 1.5px solid var(--accent);
+  border-top: 1.5px solid var(--accent);
+  opacity: 0.8;
+  border-top-left-radius: 12px;
+  width: 9px;
+  height: 9px;
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  pointer-events: none;
+}
+
+.sys-node:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px #8fb5ff4d, 0 0 32px #4a7dff59, inset 0 1px #ffffff14;
+}
+
+.sys-node[data-slot="left"] {
+  left: 0;
+  top: 38%;
+}
+
+.sys-node[data-slot="top-mid"] {
+  left: 32%;
+  top: 4%;
+}
+
+.sys-node[data-slot="top-right"] {
+  right: 0;
+  top: 20%;
+}
+
+.sys-node[data-slot="bottom-mid"] {
+  left: 32%;
+  top: 60%;
+}
+
+.sys-node[data-slot="bottom-right"] {
+  right: 0;
+  top: 77%;
+}
+
+.sys-node__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  background: #8fb5ff14;
+  color: var(--accent);
+  flex: none;
+}
+
+.sys-icon {
+  color: var(--accent);
+  flex: none;
+}
+
+.sys-node__text {
+  min-width: 0;
+  display: grid;
+}
+
+.sys-node__label {
+  color: var(--ink);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.sys-node__tech {
+  font-family: var(--f-hud);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-top: 3px;
+  font-size: 7.5px;
+  overflow: hidden;
+}
+
+/* ---------- Build log inspector ---------- */
+.build__inspector {
+  z-index: 40;
+  right: var(--gutter);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  width: min(42vw, 500px);
+  min-height: 150px;
+  padding: 18px 20px 20px;
+  position: absolute;
+  bottom: 40px;
+  box-shadow: 0 30px 60px -30px #000c, inset 0 1px #ffffff0f;
+}
+
+.inspector__kind {
+  color: var(--accent);
+  margin: 0 0 10px;
+  font-size: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspector__log {
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.inspector__log li {
+  color: var(--ink-2);
+  grid-template-columns: 26px 1fr;
+  font-size: 13px;
+  line-height: 1.5;
+  display: grid;
+  animation: log-in 0.6s var(--ease-out) var(--d, 0s) both;
+}
+
+.inspector__n {
+  font-family: var(--f-hud);
+  color: var(--ink-3);
+  padding-top: 4px;
+  font-size: 8.5px;
+}
+
+@keyframes log-in {
+  0% {
+    opacity: 0;
+    transform: translate(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Project rail ---------- */
+.build__rail {
+  z-index: 40;
+  left: var(--gutter);
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  position: absolute;
+  bottom: 40px;
+  max-width: 240px;
+}
+
+.rail__item {
+  color: var(--ink-3);
+  transition: color 0.25s;
+}
+
+.rail__btn {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  padding: 4px 0;
+  font-size: 12.5px;
+  text-align: left;
+  width: 100%;
+}
+
+.rail__n {
+  font-family: var(--f-hud);
+  color: var(--ink-3);
+  font-size: 9px;
+  transition: color 0.25s;
+}
+
+.rail__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.25s;
+}
+
+.rail__item:hover,
+.rail__item.is-active {
+  color: var(--ink);
+}
+
+.rail__item.is-active .rail__n {
+  color: var(--accent);
+}
+
+.rail__bar {
+  background: var(--line);
+  grid-column: 2;
+  width: 128px;
+  height: 2px;
+  margin-top: 5px;
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.rail__bar i {
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  height: 100%;
+  display: block;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ---------- Responsive: narrower viewports (≤ 1180px wide) ----------
+   Nodes get a slightly wider footprint and tighter internals so their
+   HUD sub-labels never truncate. (Phone-only node styles below win.) */
+@media (width <= 1180px) {
+  .sys-node {
+    width: clamp(176px, 16.5vw, 200px);
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .sys-node__icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .sys-node__tech {
+    letter-spacing: 0.08em;
+    font-size: 7px;
+  }
+
+  .inspector__kind.hud-label {
+    letter-spacing: 0.14em;
+    font-size: 9.5px;
+  }
+}
+
+/* ---------- Responsive: short desktop viewports (≤ 820px tall) ----------
+   Compresses the left copy column and the project rail so they never
+   collide on 1280×720 / 1024×768 laptops. */
+@media (aspect-ratio > 5/4) and (width > 759px) and (max-height: 820px) {
+  .build__left {
+    top: 86px;
+  }
+
+  .proj {
+    margin-top: 16px;
+  }
+
+  .proj__meta {
+    margin-bottom: 8px;
+  }
+
+  .proj__summary {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.52;
+  }
+
+  .proj__stack {
+    margin-top: 12px;
+  }
+
+  .proj__chip {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .build__rail {
+    bottom: 22px;
+  }
+
+  .rail__btn {
+    padding: 2px 0;
+    font-size: 12px;
+  }
+
+  .rail__bar {
+    margin-top: 3px;
+  }
+}
+
+/* ---------- Responsive: compact ---------- */
+@media (aspect-ratio <= 5/4), (width <= 759px) {
+  .build__left {
+    top: 76px;
+    right: var(--gutter);
+    width: auto;
+  }
+
+  .build__left .chapter-head {
+    width: min(52vw, 340px);
+  }
+
+  .proj {
+    margin-top: 16px;
+  }
+
+  .proj__name {
+    font-size: clamp(22px, 6vw, 34px);
+  }
+
+  .proj__summary {
+    display: none;
+  }
+
+  .proj__links {
+    margin-top: 10px;
+  }
+
+  .proj__stack {
+    display: none;
+  }
+
+  .build__schematic {
+    left: var(--gutter);
+    right: var(--gutter);
+    max-width: none;
+    top: 320px;
+    bottom: 228px;
+  }
+
+  .build__inspector {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    height: 172px;
+    min-height: 0;
+    padding: 14px 16px;
+    bottom: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .inspector__log li {
+    font-size: 12.5px;
+  }
+
+  .build__rail {
+    left: auto;
+    right: var(--gutter);
+    max-width: none;
+    display: flex;
+    gap: 4px;
+    bottom: 206px;
+  }
+
+  .rail__item {
+    padding: 0;
+    display: block;
+  }
+
+  .rail__btn {
+    display: block;
+    padding: 6px 4px;
+  }
+
+  .rail__name,
+  .rail__bar {
+    display: none;
+  }
+
+  .rail__n {
+    font-size: 10px;
+  }
+
+  .rail__item.is-active .rail__n {
+    display: inline-block;
+    padding: 0 4px;
+    border-bottom: 1.5px solid var(--accent);
+  }
+}
+
+/* ---------- Responsive: phones ---------- */
+@media (width <= 759px) {
+  .build__schematic {
+    top: 292px;
+    bottom: calc(min(160px, 21svh) + 48px);
+  }
+
+  .proj {
+    margin-top: 12px;
+  }
+
+  .proj__meta {
+    margin-bottom: 6px;
+    font-size: 8.5px;
+    gap: 10px;
+  }
+
+  .proj__name {
+    font-size: clamp(21px, 7vw, 30px);
+  }
+
+  .proj__links a {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .build__inspector {
+    height: min(160px, 21svh);
+    padding: 12px 14px;
+  }
+
+  .inspector__kind {
+    margin-bottom: 8px;
+    font-size: 8px;
+  }
+
+  .inspector__log {
+    gap: 5px;
+  }
+
+  .inspector__log li {
+    font-size: 11.5px;
+    line-height: 1.45;
+    grid-template-columns: 19px 1fr;
+    column-gap: 7px;
+  }
+
+  .inspector__n {
+    padding-top: 3px;
+    font-size: 7.5px;
+  }
+
+  .build__rail {
+    bottom: calc(min(160px, 21svh) + 24px);
+  }
+
+  .build__schematic .sys-node {
+    width: 102px;
+    height: auto;
+    min-height: 46px;
+    border-radius: 10px;
+    gap: 4px;
+    padding: 6px 6px;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .sys-node::before {
+    border-top-left-radius: 10px;
+    width: 7px;
+    height: 7px;
+  }
+
+  .sys-node__icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+
+  .sys-node__icon .sys-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sys-node__text {
+    justify-items: center;
+    width: 100%;
+  }
+
+  .sys-node__label {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 10px;
+    line-height: 1.15;
+  }
+
+  .sys-node__tech {
+    display: none;
+  }
+
+  .sys-node[data-slot="top-right"] {
+    top: 21%;
+  }
+}
+
+/* ---------- Responsive: short phones (375×667, 360×640, 320×568) ----------
+   There is not enough vertical room for the five floating nodes + connector
+   wires, so the schematic gracefully becomes a tidy 2-column node grid over
+   the dot-matrix backdrop. */
+@media (width <= 759px) and (max-height: 720px) {
+  .build__left {
+    top: 54px;
+  }
+
+  .build__left .chapter-head {
+    width: 58vw;
+  }
+
+  .build__left .chapter-head__label {
+    margin-bottom: 8px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .proj {
+    margin-top: 8px;
+  }
+
+  .proj__meta {
+    margin-bottom: 4px;
+    font-size: 8px;
+  }
+
+  .proj__name {
+    font-size: clamp(19px, 6.4vw, 26px);
+  }
+
+  .build__schematic {
+    top: 214px;
+    bottom: calc(min(148px, 25svh) + 54px);
+  }
+
+  .schematic__inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+    gap: 8px;
+  }
+
+  .schematic__svg,
+  .sys-packet {
+    display: none;
+  }
+
+  .build__schematic .sys-node {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 7px 8px;
+    text-align: left;
+    border-radius: 9px;
+  }
+
+  .sys-node::before {
+    border-top-left-radius: 9px;
+    width: 6px;
+    height: 6px;
+  }
+
+  .sys-node__icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  .sys-node__text {
+    display: block;
+    justify-items: start;
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .sys-node__label {
+    display: block;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    font-size: 10.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .build__schematic .sys-node:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: calc(50% - 4px);
+    justify-self: center;
+  }
+
+  .build__inspector {
+    height: min(148px, 25svh);
+    padding: 10px 13px;
+    bottom: 14px;
+  }
+
+  .inspector__kind {
+    margin-bottom: 6px;
+  }
+
+  .build__rail {
+    bottom: calc(min(148px, 25svh) + 26px);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .build__inspector {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #0c111aeb;
+    overscroll-behavior: auto;
+  }
+}

@@ -1,0 +1,58 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+>
+  <defs>
+    <radialGradient id="glow">
+      <stop
+        stop-color="#8fb5ff"
+        stop-opacity=".65"
+      />
+      <stop
+        offset="1"
+        stop-color="#8fb5ff"
+        stop-opacity="0"
+      />
+    </radialGradient>
+  </defs>
+
+  <rect
+    x="1"
+    y="1"
+    width="60"
+    height="60"
+    rx="17"
+    fill="#0b1018"
+    stroke="#485464"
+    stroke-width="2"
+  />
+
+  <g fill="#eaf0f8">
+
+    <path
+      d="M8 20H13.6V27.5H24V20H29.6V40H24V32.5H13.6V40H8Z"
+    />
+
+    <path
+      d="M34 20H39.5V32.5L49.3 20H55.2L48.4 28.4L55.5 40H49.2L44.9 32.7L39 40H34Z"
+    />
+
+  </g>
+
+  <circle
+    cx="56"
+    cy="56"
+    r="14"
+    fill="url(#glow)"
+  />
+
+  <rect
+    x="50"
+    y="50"
+    width="12"
+    height="12"
+    rx="3"
+    fill="#8fb5ff"
+  />
+
+</svg>

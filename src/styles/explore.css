@@ -1,0 +1,814 @@
+/* ============================================================
+   EXPLORE — chapter 03
+   Pinned mission radar: canvas flight radar, mission gate labels,
+   mission clock, dossier card and a Gantt-style timeline.
+   ============================================================ */
+
+.explore {
+  /* 100svh stage + 360svh of scroll: 120svh per mission across 3 gates. */
+  height: 460svh;
+  position: relative;
+}
+
+.explore__stage {
+  background: radial-gradient(ellipse 70% 60% at 42% 48%, #0a0f19 0%, var(--bg) 70%);
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.explore__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.explore__vignette {
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, #06080cb3 0%, #0000 30%),
+    linear-gradient(270deg, #06080cb8 0%, #0000 38%),
+    linear-gradient(#0000 76%, #06080cd9 100%);
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Mission gate labels ---------- */
+.gate-label {
+  z-index: 20;
+  border-left: 1.5px solid var(--c);
+  text-align: left;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  background: linear-gradient(90deg, #0a0e15d9, #0a0e1533);
+  grid-template-columns: auto auto;
+  gap: 2px 8px;
+  padding: 6px 10px 7px 8px;
+  display: grid;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+
+.gate-label:hover,
+.gate-label.is-active {
+  background: linear-gradient(90deg, #101a2ceb, #0a0e1566);
+  box-shadow: 0 10px 30px -14px #000;
+}
+
+.gate-label__n {
+  font-family: var(--f-hud);
+  color: var(--c);
+  grid-row: span 2;
+  padding-top: 3px;
+  font-size: 9px;
+}
+
+.gate-label__org {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  align-items: center;
+  gap: 7px;
+  display: flex;
+  transition: color 0.25s;
+}
+
+.gate-label:hover .gate-label__org,
+.gate-label.is-active .gate-label__org {
+  color: var(--c);
+}
+
+.gate-label.is-featured {
+  border-left-width: 2px;
+}
+
+.gate-label__period {
+  font-family: var(--f-hud);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-size: 7.5px;
+}
+
+/* ---------- Left column: chapter head + clock ---------- */
+.explore__left {
+  z-index: 40;
+  left: var(--gutter);
+  pointer-events: none;
+  width: min(34vw, 460px);
+  position: absolute;
+  top: 104px;
+}
+
+.explore__left .chapter-head {
+  width: min(34vw, 460px);
+}
+
+.clock {
+  gap: 6px;
+  margin-top: clamp(24px, 5vh, 52px);
+  display: grid;
+  justify-items: start;
+}
+
+.clock__label {
+  color: var(--ink-3);
+  font-size: 9px;
+}
+
+.clock__value {
+  font-family: var(--f-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px #6e96ff59;
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  animation: clock-in 0.6s var(--ease-out) both;
+}
+
+@keyframes clock-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.clock__status {
+  min-height: 1.4em;
+  font-size: 13px;
+  animation: status-in 0.6s var(--ease-out) 0.08s both;
+}
+
+/* ---------- Mission dossier ---------- */
+.explore__dossier {
+  z-index: 40;
+  right: var(--gutter);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: var(--radius);
+  width: min(39vw, 540px);
+  max-height: calc(100svh - 226px);
+  position: absolute;
+  top: 104px;
+  overflow-y: auto;
+}
+
+.dossier {
+  --c: var(--accent);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  animation: dossier-in 0.7s var(--ease-out) both;
+  padding: 18px 22px 20px;
+  position: relative;
+  box-shadow: 0 30px 60px -30px #000c, inset 0 1px #ffffff0f;
+}
+
+.dossier::before {
+  content: "";
+  background: linear-gradient(90deg, var(--c), transparent);
+  height: 1px;
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+}
+
+.dossier.is-current::before {
+  background:
+    linear-gradient(90deg, transparent, var(--c), transparent) 0 0 / 40% 100% no-repeat,
+    linear-gradient(90deg, var(--c), transparent);
+  animation: 3.2s ease-in-out infinite live-sweep;
+}
+
+@keyframes live-sweep {
+  0% {
+    background-position:
+      -40% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      140% 0,
+      0 0;
+  }
+}
+
+@keyframes dossier-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% round 18px);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 round 18px);
+    transform: none;
+  }
+}
+
+.dossier__head {
+  justify-content: space-between;
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.dossier__kicker {
+  color: var(--c);
+  margin: 0;
+  font-size: 9px;
+}
+
+.dossier__live {
+  color: var(--ok);
+  align-items: center;
+  gap: 7px;
+  font-size: 8.5px;
+  display: flex;
+}
+
+.dossier__live i {
+  background: var(--ok);
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  animation: 2.4s infinite blink;
+  box-shadow: 0 0 10px var(--ok);
+}
+
+.dossier__role {
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 12px 0 0;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 300;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.dossier__org {
+  color: var(--ink);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  line-height: 1.4;
+}
+
+.dossier__swatch {
+  background: var(--c);
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 10px var(--c);
+  border-radius: 2px;
+  flex: none;
+}
+
+.dossier__period {
+  font-family: var(--f-hud);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 6px 0 0;
+  font-size: 9px;
+}
+
+.dossier__sub {
+  color: var(--ink-3);
+  margin: 14px 0 7px;
+  font-size: 8.5px;
+}
+
+.dossier__log {
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.dossier__log li {
+  color: var(--ink-2);
+  animation: log-in 0.6s var(--ease-out) var(--d, 0s) both;
+  grid-template-columns: 26px 1fr;
+  font-size: 13px;
+  line-height: 1.45;
+  display: grid;
+}
+
+.dossier__n {
+  font-family: var(--f-hud);
+  color: var(--c);
+  padding-top: 4px;
+  font-size: 8.5px;
+}
+
+.dossier__stack {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+.dossier__stack li {
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  background: #101620b3;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+/* ---------- Flight-plan timeline ---------- */
+.explore__timeline {
+  z-index: 40;
+  left: var(--gutter);
+  right: var(--gutter);
+  position: absolute;
+  bottom: 26px;
+}
+
+.timeline {
+  --lane-h: 22px;
+  position: relative;
+}
+
+.timeline__lanes {
+  height: calc(var(--lanes) * var(--lane-h));
+  position: relative;
+}
+
+.tl-bar {
+  background: color-mix(in srgb, var(--c) 18%, #0a0e15cc);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  text-align: left;
+  border-radius: 4px;
+  height: 16px;
+  top: calc(var(--lane) * var(--lane-h));
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+  position: absolute;
+  overflow: hidden;
+}
+
+.tl-bar:hover,
+.tl-bar.is-active {
+  background: color-mix(in srgb, var(--c) 35%, #0a0e15cc);
+  border-color: var(--c);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.tl-bar.is-current::after {
+  content: "";
+  background: var(--ok);
+  border-radius: 2px;
+  width: 2px;
+  animation: 2.4s infinite blink;
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  right: 0;
+  box-shadow: 0 0 10px var(--ok);
+}
+
+.tl-bar__label {
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 14px;
+  display: block;
+  overflow: hidden;
+}
+
+.timeline__cursor {
+  top: -8px;
+  bottom: -26px;
+  left: 0;
+  background: var(--accent);
+  width: 1px;
+  box-shadow: 0 0 10px var(--accent-glow);
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+  will-change: left;
+}
+
+.timeline__cursor i {
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 10px var(--accent);
+  border-radius: 50%;
+  position: absolute;
+  top: -4px;
+  left: -3px;
+}
+
+.timeline__axis {
+  border-top: 1px solid var(--line);
+  /* Leaves room for the year badge that floats above the first/last tick,
+     so it never collides with a bar sitting in the lowest lane. */
+  margin-top: 20px;
+  display: flex;
+}
+
+.tl-tick {
+  font-family: var(--f-hud);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+  padding-top: 5px;
+  font-size: 8px;
+  position: relative;
+}
+
+.tl-tick::before {
+  content: "";
+  background: var(--line-strong);
+  width: 1px;
+  height: 4px;
+  position: absolute;
+  top: -4px;
+  left: 0;
+}
+
+.tl-tick.is-year::before {
+  background: var(--accent);
+  height: 8px;
+  top: -8px;
+}
+
+.tl-tick.is-quarter::before {
+  background: #b0c4e266;
+  height: 6px;
+  top: -6px;
+}
+
+.tl-tick__m {
+  display: block;
+  white-space: nowrap;
+}
+
+.tl-tick__m:empty {
+  display: none;
+}
+
+.tl-tick__y {
+  color: var(--accent);
+  font-size: 7.5px;
+  position: absolute;
+  top: -19px;
+  left: 2px;
+  padding: 1px 5px;
+  line-height: 1.35;
+  background: #080b11e6;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  letter-spacing: 0.1em;
+}
+
+.tl-tick:nth-last-child(12) .tl-tick__y {
+  left: auto;
+  right: 0;
+}
+
+@media (width <= 1100px) {
+  .tl-tick.is-minor .tl-tick__m {
+    display: none;
+  }
+
+  /* Keep radar mission labels compact so they stay clear of the dossier. */
+  .gate-label__period {
+    display: none;
+  }
+}
+
+/* ---------- Responsive: compact ---------- */
+@media (aspect-ratio <= 5/4), (width <= 759px) {
+  .explore__vignette {
+    background: linear-gradient(#0000 36%, #06080c80 54%, #06080ceb 100%);
+  }
+
+  .explore__left {
+    top: 76px;
+    right: var(--gutter);
+    width: auto;
+  }
+
+  .explore__left .chapter-head {
+    width: min(62vw, 400px);
+  }
+
+  .clock {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 12px;
+    margin-top: 12px;
+    justify-items: start;
+  }
+
+  .clock__label {
+    grid-column: span 2;
+  }
+
+  .clock__value {
+    font-size: 20px;
+  }
+
+  .clock__status {
+    font-size: 12px;
+    min-height: 0;
+  }
+
+  .explore__dossier {
+    top: auto;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+    height: 34svh;
+    max-height: none;
+    bottom: 16px;
+    scrollbar-width: none;
+  }
+
+  .explore__dossier::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dossier {
+    min-height: 100%;
+    padding: 16px 16px 18px;
+    animation-name: dossier-in-m;
+  }
+
+  @keyframes dossier-in-m {
+    0% {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .dossier__role {
+    font-size: clamp(19px, 3vw, 24px);
+  }
+
+  .dossier__org {
+    font-size: 14px;
+  }
+
+  .dossier__log li {
+    font-size: 12.5px;
+  }
+
+  .explore__timeline {
+    bottom: calc(34svh + 44px);
+  }
+
+  .timeline {
+    --lane-h: 16px;
+  }
+
+  .timeline__axis {
+    margin-top: 16px;
+  }
+
+  .tl-bar {
+    height: 11px;
+  }
+
+  .tl-bar__label {
+    display: none;
+  }
+
+  .tl-tick {
+    font-size: 7px;
+    letter-spacing: 0.02em;
+  }
+
+  .tl-tick:not(.is-quarter) .tl-tick__m {
+    display: none;
+  }
+
+  .tl-tick.is-year .tl-tick__y,
+  .tl-tick:nth-last-child(12) .tl-tick__y {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+
+  .gate-label__period {
+    display: none;
+  }
+
+  .gate-label__org {
+    font-size: 12px;
+  }
+
+  .gate-label .org-tag {
+    display: none;
+  }
+
+  .gate-label {
+    padding: 5px 8px 5px 7px;
+  }
+}
+
+/* ---------- Responsive: short phones (375×667, 360×640, 320×568) ---------- */
+@media (width <= 759px) and (max-height: 720px) {
+  .explore__left {
+    top: 54px;
+  }
+
+  .explore__left .chapter-head {
+    width: 80vw;
+  }
+
+  .explore__left .chapter-head__label {
+    margin-bottom: 8px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .clock {
+    row-gap: 0;
+    margin-top: 6px;
+  }
+
+  .clock__label {
+    font-size: 8px;
+  }
+
+  .clock__value {
+    font-size: 18px;
+  }
+
+  .clock__status {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  /* Radar labels collapse to numbered markers so they never cover the clock
+     or the timeline on cramped screens. */
+  .gate-label {
+    grid-template-columns: auto;
+    padding: 3px 6px;
+  }
+
+  .gate-label__org,
+  .gate-label__period,
+  .gate-label .org-tag {
+    display: none;
+  }
+
+  .gate-label__n {
+    grid-row: auto;
+    padding-top: 0;
+    font-size: 8px;
+  }
+
+  .explore__timeline {
+    bottom: calc(34svh + 38px);
+  }
+
+  .timeline {
+    --lane-h: 11px;
+  }
+
+  .tl-bar {
+    height: 8px;
+    border-radius: 3px;
+  }
+
+  .timeline__axis {
+    margin-top: 12px;
+  }
+
+  .tl-tick {
+    padding-top: 4px;
+    font-size: 6.5px;
+  }
+
+  .tl-tick::before {
+    height: 3px;
+    top: -3px;
+  }
+
+  .tl-tick.is-quarter::before {
+    height: 5px;
+    top: -5px;
+  }
+
+  .tl-tick.is-year::before {
+    height: 7px;
+    top: -7px;
+  }
+
+  .tl-tick__y {
+    top: -15px;
+    padding: 0 4px;
+    font-size: 6.5px;
+  }
+
+  .explore__dossier {
+    height: 34svh;
+    bottom: 12px;
+    scrollbar-width: none;
+  }
+
+  .explore__dossier::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dossier {
+    padding: 13px 14px 15px;
+  }
+
+  .dossier__role {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+
+  .dossier__org {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .dossier__period {
+    display: none;
+  }
+
+  .dossier__sub {
+    margin: 10px 0 5px;
+    font-size: 7.5px;
+  }
+
+  .dossier__log {
+    gap: 4px;
+  }
+
+  .dossier__log li {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .dossier__stack li {
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+}
+
+/* Very narrow phones: keep only the first month of each quarter on the axis. */
+@media (width <= 359px) {
+  .tl-tick:not(.is-year) .tl-tick__m {
+    display: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .dossier {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #0c111aeb;
+  }
+
+  .explore__dossier {
+    overscroll-behavior: auto;
+  }
+}

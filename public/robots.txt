@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# After your first deploy, add a Sitemap line with your live URL:
+# Sitemap: https://your-domain.vercel.app/sitemap.xml
