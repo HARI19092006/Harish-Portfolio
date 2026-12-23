@@ -132,16 +132,3 @@ The following items were identified as genuinely missing during development. If 
 
 5. **Confirm selection/order of all 5 projects**  
    The 5 projects in `portfolio.ts` map to the reference's project stage. The current order matches the resume. If you want a different order or additional/removed projects, specify.
-
-## 🙏 Acknowledgments
-
-- Reference portfolio: https://manojkj-portfolio.vercel.app/
-- Fonts: **Unbounded Variable**, **Michroma**, **Manrope Variable** (all via @fontsource)
-- Smooth scroll: **Lenis**
-- Animation: **GSAP** + **ScrollTrigger**
-- Icons: **lucide-react**
-- Inspired by the reference's premium design language, typography rhythm, and motion timing.
-
----
-
-*Built with ❤️ for Harish Kumar V — Computer Science and Engineering Undergraduate, Chennai, India.*
